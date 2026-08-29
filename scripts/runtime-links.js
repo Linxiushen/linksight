@@ -19,6 +19,7 @@
   }
 
   function start() {
+    window.LS_RUNTIME_LINKS_READY = true;
     preserveRuntimeQuery(document);
     ["pointerdown", "mousedown", "click", "auxclick", "contextmenu"].forEach((eventName) => {
       document.addEventListener(eventName, (event) => {
@@ -35,6 +36,5 @@
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  start();
 })();
