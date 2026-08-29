@@ -1,5 +1,26 @@
 (function () {
   "use strict";
+  const runtimeSearch = location.search;
+  function preserveRuntimeLink(link) {
+    if (!runtimeSearch) return;
+    const raw = link.getAttribute("href") || "";
+    if (!raw || raw.startsWith("#") || /^[a-z]+:/i.test(raw) || raw.startsWith("//")) return;
+    const target = new URL(raw, location.href);
+    if (target.origin !== location.origin || target.search) return;
+    target.search = runtimeSearch;
+    link.href = target.href;
+  }
+  if (runtimeSearch) {
+    document.querySelectorAll("a[href]").forEach(preserveRuntimeLink);
+    ["pointerdown", "mousedown", "click", "auxclick", "contextmenu"].forEach((eventName) => {
+      document.addEventListener(eventName, (event) => {
+        const link = event.target.closest?.("a[href]");
+        if (link) preserveRuntimeLink(link);
+      }, true);
+    });
+  }
+  window.LS_RUNTIME_LINKS_READY = true;
+
   const mount = document.getElementById("evidence-canvas");
   if (!mount || !window.THREE) {
     document.documentElement.classList.add("no-webgl");

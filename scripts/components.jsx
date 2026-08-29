@@ -8,6 +8,13 @@ const NAV_ITEMS = [
   { id: "impact", label: "变化追踪", icon: "Radar", group: "判断链" }
 ];
 
+function runtimeHref(path) {
+  if (!location.search) return path;
+  const target = new URL(path, location.href);
+  if (!target.search) target.search = location.search;
+  return `${target.pathname}${target.search}${target.hash}`;
+}
+
 function Icon({ name, size = 18, strokeWidth = 1.8, className = "" }) {
   const Component = window.LucideReact?.[name] || window.LucideReact?.Circle;
   return Component ? <Component size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" /> : null;
@@ -88,14 +95,14 @@ function AppShell({ active, onNavigate, children, toast, onReset }) {
   const groups = useMemo(() => [...new Set(NAV_ITEMS.map((item) => item.group))], []);
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="app-brand" href="index.html"><span className="app-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></a>
+      <a className="app-brand" href={runtimeHref("index.html")}><span className="app-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></a>
       <div className="event-switch"><span><Icon name="CalendarRange" size={15} />当前项目</span><b>{LS_DATA.event.name}</b><small>{LS_DATA.event.date}</small></div>
       <nav aria-label="产品导航">{groups.map((group) => <section key={group}><p>{group}</p>{NAV_ITEMS.filter((item) => item.group === group).map((item) => <button type="button" key={item.id} className={active === item.id ? "is-active" : ""} onClick={() => onNavigate(item.id)}><Icon name={item.icon} /><span>{item.label}</span>{item.id === "evidence" ? <i>1</i> : null}</button>)}</section>)}</nav>
       <div className="sidebar-proof"><Badge tone="lime">证据健康 88</Badge><p>1 条冲突等待人工处理</p><button type="button" onClick={() => onNavigate("evidence")}>立即检查 <Icon name="ArrowUpRight" size={14} /></button></div>
       <div className="sidebar-user"><span>林</span><div><b>林乔</b><small>研究与商机运营</small></div><IconButton icon="RotateCcw" label="重置演示" onClick={onReset} /></div>
     </aside>
     <div className="main-shell">
-      <header className="topbar"><div><Badge tone="neutral">{LS_DATA.event.dataLabel}</Badge><span>{LS_DATA.event.venue}</span></div><div><button type="button"><Icon name="Search" size={16} /><span>搜索需求、展商或证据</span><kbd>⌘ K</kbd></button><IconButton icon="Bell" label="通知" /><a href="index.html" title="返回传播网站"><Icon name="ExternalLink" size={17} /></a></div></header>
+      <header className="topbar"><div><Badge tone="neutral">{LS_DATA.event.dataLabel}</Badge><span>{LS_DATA.event.venue}</span></div><div><button type="button"><Icon name="Search" size={16} /><span>搜索需求、展商或证据</span><kbd>⌘ K</kbd></button><IconButton icon="Bell" label="通知" /><a href={runtimeHref("index.html")} title="返回传播网站"><Icon name="ExternalLink" size={17} /></a></div></header>
       <main className="app-main">{children}</main>
       <nav className="mobile-nav" aria-label="移动端导航">{NAV_ITEMS.map((item) => <button key={item.id} className={active === item.id ? "is-active" : ""} onClick={() => onNavigate(item.id)}><Icon name={item.icon} size={19} /><span>{item.label}</span></button>)}</nav>
     </div>
