@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const port = Number(process.env.BEICHEN_PORT || 4173);
+const port = Number(process.env.LINKSIGHT_PORT || process.env.BEICHEN_PORT || 4173);
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -39,5 +39,5 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  process.stdout.write(`Beichen prototype: http://127.0.0.1:${port}\n`);
+  process.stdout.write(`LinkSight prototype: http://127.0.0.1:${port}\n`);
 });

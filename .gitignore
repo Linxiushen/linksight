@@ -1,3 +1,5 @@
 .artifacts/
+images/
 node_modules/
+tmp/
 *.log
