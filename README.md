@@ -9,8 +9,9 @@
 
 ## 可体验内容
 
-- 在线体验：<https://gcn0rbtk2ytu.feishu.cn/page/QxYkmrn9Rd3ACJaZ1zSc8NgQnod>（互联网获得链接者可阅读，无需登录）。
-- 备用站点：<https://linxiushen.github.io/linksight/>（GitHub Pages）。
+- 正式主站：<https://linxiushen.github.io/linksight/>（GitHub Pages，无需登录）。
+- 交互原型：<https://linxiushen.github.io/linksight/app.html#dashboard>。
+- 赛事备用入口：<https://gcn0rbtk2ytu.feishu.cn/page/QxYkmrn9Rd3ACJaZ1zSc8NgQnod>（妙搭公开页，无需登录）。
 - 演示视频：<https://github.com/Linxiushen/linksight/releases/download/demo-v1/linksight-demo.webm>（48 秒无旁白操作版）。
 - `index.html`：以 Three.js 动态证据网络为核心的产品传播网站。
 - `app.html`：高保真可交互原型，覆盖三条完整业务链路。
