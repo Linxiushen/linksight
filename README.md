@@ -9,6 +9,7 @@
 
 ## 可体验内容
 
+- 在线体验：<https://gcn0rbtk2ytu.feishu.cn/page/QxYkmrn9Rd3ACJaZ1zSc8NgQnod>（互联网获得链接者可阅读，无需登录）。
 - `index.html`：以 Three.js 动态证据网络为核心的产品传播网站。
 - `app.html`：高保真可交互原型，覆盖三条完整业务链路。
 - `demo-day.html`：8 页 16:9 Demo Day 辅助演示，含逐页讲稿、计时和演讲者模式。
@@ -54,4 +55,6 @@ HTML5、CSS3、React 18、Three.js、Lucide、LocalStorage、Playwright。生产
 
 ## GitHub 提交要求
 
-公开仓库需添加 GitHub Topic：`shenicest-fission`。赛事手册以 `#shenicest-fission` 展示，GitHub 实际 Topic 不包含 `#`。
+公开仓库：<https://github.com/Linxiushen/linksight>。
+
+仓库 Topic：`shenicest-fission`。赛事手册以 `#shenicest-fission` 展示，GitHub 实际 Topic 不包含 `#`。
