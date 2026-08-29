@@ -116,6 +116,12 @@ async function checkPageErrors(page, label, action) {
       await mobile.screenshot({ path: path.join(artifactDir, "linksight-app-mobile.png"), fullPage: true });
     });
 
+    const runtimeLinks = await browser.newPage();
+    await runtimeLinks.goto(`${baseUrl}/index.html?sso_token=demo-session`, { waitUntil: "networkidle" });
+    const runtimeHref = await runtimeLinks.getByRole("link", { name: "运行双命题 Demo" }).getAttribute("href");
+    assert(runtimeHref.includes("?sso_token=demo-session#dashboard"), `Runtime query was not preserved: ${runtimeHref}`);
+    await runtimeLinks.close();
+
     process.stdout.write("Smoke checks passed: Three.js desktop/mobile, invitation, matchmaking, evidence review, publishing, and impact tracking.\n");
   } finally {
     await browser.close();
