@@ -10,6 +10,8 @@
 ## 可体验内容
 
 - 在线体验：<https://gcn0rbtk2ytu.feishu.cn/page/QxYkmrn9Rd3ACJaZ1zSc8NgQnod>（互联网获得链接者可阅读，无需登录）。
+- 备用站点：<https://linxiushen.github.io/linksight/>（GitHub Pages）。
+- 演示视频：<https://github.com/Linxiushen/linksight/releases/download/demo-v1/linksight-demo.webm>（48 秒无旁白操作版）。
 - `index.html`：以 Three.js 动态证据网络为核心的产品传播网站。
 - `app.html`：高保真可交互原型，覆盖三条完整业务链路。
 - `demo-day.html`：8 页 16:9 Demo Day 辅助演示，含逐页讲稿、计时和演讲者模式。
@@ -37,6 +39,14 @@ node tests/deck-smoke.cjs
 ```
 
 测试会检查 Three.js 桌面/移动画布、完整邀约链路、撮合与排期、证据冲突处理、假设确认、结论发布、变化影响追踪、移动端横向溢出，以及演示稿逐页边界、图片加载、导航和演讲者模式。
+
+生成无旁白操作演示视频：
+
+```powershell
+node scripts/record-demo.cjs
+```
+
+输出文件：`.artifacts/linksight-demo.webm`；公开版本见 GitHub Release `demo-v1`。
 
 ## 参赛材料
 
