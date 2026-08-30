@@ -60,4 +60,7 @@ function App() {
   return <AppShell active={active} onNavigate={navigate} toast={toast} onReset={resetDemo} demo={demo}>{modules[active]}</AppShell>;
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<AppErrorBoundary><App /></AppErrorBoundary>);
+const appRoot = document.getElementById("root");
+clearTimeout(window.__linksightBootTimer);
+appRoot.dataset.booted = "true";
+ReactDOM.createRoot(appRoot).render(<AppErrorBoundary><App /></AppErrorBoundary>);

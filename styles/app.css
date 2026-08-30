@@ -67,6 +67,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .topbar > div:last-child > button:first-child { width: 252px; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; color: #8a948e; background: #fff; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-size: 10px; text-align: left; }
 .topbar kbd { margin-left: auto; padding: 2px 5px; border: 1px solid var(--line); border-radius: 3px; font-family: "IBM Plex Mono", monospace; font-size: 8px; }
 .topbar a { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.demo-guide-trigger { min-height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--blue); background: var(--blue-soft); border: 1px solid #cbd3ff; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 700; }
+.demo-guide-trigger b { min-width: 24px; font-family: "IBM Plex Mono", monospace; font-size: 10px; }
+.demo-guide-trigger.is-complete { color: #476d0d; background: var(--lime-soft); border-color: #d2e9a5; }
 .notification-trigger { position: relative; display: inline-grid; place-items: center; }
 .notification-trigger > i { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border: 2px solid var(--paper); border-radius: 50%; background: var(--coral); pointer-events: none; }
 .app-main { width: 100%; }
@@ -454,6 +457,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .activity-list > button > svg { margin-top: 9px; color: #8c9690; }
 .activity-center > footer { min-height: 62px; display: flex; align-items: center; gap: 8px; padding: 12px 18px; color: #69746d; background: #f7f8f6; border-top: 1px solid var(--line); font-size: 9px; line-height: 1.5; }
 .activity-center > footer svg { flex: 0 0 auto; color: #507b0b; }
+.demo-guide-layer { position: fixed; z-index: 145; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(6,9,10,.62); backdrop-filter: blur(5px); }
+.demo-guide { width: min(680px, 100%); max-height: min(780px, calc(100vh - 36px)); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; background: #fff; border: 1px solid #b9c1bb; border-radius: 6px; box-shadow: 0 28px 80px rgba(0,0,0,.3); }
+.demo-guide > header { min-height: 114px; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 22px 24px; color: #fff; background: var(--ink); }
+.demo-guide > header p { margin: 0 0 8px; color: var(--lime); font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; }
+.demo-guide > header h2 { margin: 0; font-size: 21px; }
+.demo-guide > header span { display: block; margin-top: 8px; color: #aab4ae; font-size: 11px; }
+.demo-guide > header .icon-button { flex: 0 0 auto; color: #fff; background: #202723; border-color: #3a443e; }
+.guide-progress { padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.guide-progress > div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.guide-progress span { color: var(--muted); font-size: 10px; }
+.guide-progress b { color: var(--blue); font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+.guide-steps { margin: 0; padding: 0; overflow: auto; list-style: none; }
+.guide-steps li { border-bottom: 1px solid var(--line); }
+.guide-steps li:last-child { border-bottom: 0; }
+.guide-steps button { width: 100%; min-height: 106px; display: grid; grid-template-columns: 38px minmax(0, 1fr) 52px; align-items: start; gap: 12px; padding: 16px 24px; background: #fff; cursor: pointer; text-align: left; }
+.guide-steps button:hover { background: #f7f8f6; }
+.guide-steps button > span { width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); background: #f2f4f1; border: 1px solid var(--line); border-radius: 50%; font-family: "IBM Plex Mono", monospace; font-size: 9px; }
+.guide-steps button > div { min-width: 0; }
+.guide-steps button b { font-size: 13px; }
+.guide-steps button p { margin: 5px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.guide-steps button small { display: flex; align-items: center; gap: 5px; color: #717c75; font-size: 10px; }
+.guide-steps button em { justify-self: end; margin-top: 4px; color: #7c8780; font-size: 10px; font-style: normal; font-weight: 700; }
+.guide-steps .is-next { box-shadow: inset 3px 0 0 var(--blue); background: var(--blue-soft); }
+.guide-steps .is-next button { background: transparent; }
+.guide-steps .is-next button > span { color: #fff; background: var(--blue); border-color: var(--blue); }
+.guide-steps .is-next button em { color: var(--blue); }
+.guide-steps .is-done button > span { color: #426c08; background: var(--lime-soft); border-color: #cee49e; }
+.guide-steps .is-done button em { color: #507b0b; }
+.demo-guide > footer { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #f7f8f6; border-top: 1px solid var(--line); }
+.guide-reset { min-height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--muted); background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; }
 .boot-state, .fatal-state { min-height: 100vh; display: grid; place-items: center; align-content: center; padding: 32px; background: var(--paper); text-align: center; }
 .boot-state > span, .fatal-state > span { color: var(--blue); font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; }
 .boot-state h1, .fatal-state h1 { margin: 14px 0 8px; font-size: clamp(22px, 4vw, 34px); }
@@ -598,6 +631,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .command-palette > footer b { display: none; }
   .activity-center { width: 100%; }
   .mobile-nav button { font-size: 10px; }
+  .demo-guide-layer { place-items: end center; padding: 0; }
+  .demo-guide { max-height: 92vh; border-radius: 6px 6px 0 0; }
+  .demo-guide > header { min-height: 104px; padding: 18px; }
+  .guide-progress { padding: 12px 18px; }
+  .guide-steps button { grid-template-columns: 34px minmax(0, 1fr); min-height: 112px; padding: 15px 18px; }
+  .guide-steps button em { grid-column: 2; justify-self: start; margin-top: -3px; }
+  .demo-guide > footer { padding: 10px 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,6 +16,14 @@ function assert(condition, message) {
   try {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
     const errors = [];
+    const externalRequests = [];
+    const expectedOrigin = new URL(baseUrl).origin;
+    page.on("request", (request) => {
+      try {
+        const url = new URL(request.url());
+        if (/^https?:$/.test(url.protocol) && url.origin !== expectedOrigin) externalRequests.push(request.url());
+      } catch (_error) {}
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(`${message.text()} @ ${message.location().url || "inline"}`);
@@ -77,7 +85,8 @@ function assert(condition, message) {
 
     const meaningful = errors.filter((error) => !error.includes("favicon.ico") && !error.includes("ERR_BLOCKED_BY_CLIENT"));
     assert(meaningful.length === 0, `Deck console errors:\n${meaningful.join("\n")}`);
-    process.stdout.write("Deck checks passed: 8 slides, images, 16:9 bounds, navigation, and presenter mode.\n");
+    assert(externalRequests.length === 0, `Deck made external requests: ${JSON.stringify(externalRequests)}`);
+    process.stdout.write("Deck checks passed: local assets only, 8 slides, images, 16:9 bounds, navigation, and presenter mode.\n");
   } finally {
     await browser.close();
   }

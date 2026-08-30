@@ -31,7 +31,14 @@
   scene.fog = new THREE.FogExp2(0x0b0e10, 0.042);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
   camera.position.set(0, 1.2, 19);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch (_error) {
+    document.documentElement.classList.add("no-webgl");
+    mount.setAttribute("aria-label", "证据网络静态背景");
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0x0b0e10, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -135,6 +142,9 @@
     pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
   }, { passive: true });
 
+  let animationFrame = 0;
+  let animating = false;
+  let heroVisible = true;
   function resize() {
     const width = mount.clientWidth || window.innerWidth;
     const height = mount.clientHeight || window.innerHeight;
@@ -143,6 +153,7 @@
     camera.updateProjectionMatrix();
     group.position.x = width < 760 ? 0.7 : 4.1;
     group.scale.setScalar(width < 760 ? 0.72 : 1);
+    if (!animating) renderer.render(scene, camera);
   }
   window.addEventListener("resize", resize, { passive: true });
   resize();
@@ -150,19 +161,37 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clock = new THREE.Clock();
   function render() {
+    if (!animating) return;
     const elapsed = clock.getElapsedTime();
-    if (!reduceMotion) {
-      group.rotation.y += ((pointerX * 0.1 + elapsed * 0.014) - group.rotation.y) * 0.025;
-      group.rotation.x += ((-pointerY * 0.06) - group.rotation.x) * 0.025;
-      nodes.forEach((node, index) => { node.position.y += Math.sin(elapsed * 0.7 + index) * 0.00045; });
-      stageNodes.forEach((node, index) => {
-        const target = index === focusIndex ? 1.65 : 1;
-        node.scale.lerp(new THREE.Vector3(target, target, target), 0.08);
-        node.material.emissiveIntensity += ((index === focusIndex ? 0.9 : 0.28) - node.material.emissiveIntensity) * 0.08;
-      });
-    }
+    group.rotation.y += ((pointerX * 0.1 + elapsed * 0.014) - group.rotation.y) * 0.025;
+    group.rotation.x += ((-pointerY * 0.06) - group.rotation.x) * 0.025;
+    nodes.forEach((node, index) => { node.position.y += Math.sin(elapsed * 0.7 + index) * 0.00045; });
+    stageNodes.forEach((node, index) => {
+      const target = index === focusIndex ? 1.65 : 1;
+      node.scale.lerp(new THREE.Vector3(target, target, target), 0.08);
+      node.material.emissiveIntensity += ((index === focusIndex ? 0.9 : 0.28) - node.material.emissiveIntensity) * 0.08;
+    });
     renderer.render(scene, camera);
-    requestAnimationFrame(render);
+    animationFrame = requestAnimationFrame(render);
   }
-  render();
+  function syncRendering() {
+    const shouldAnimate = !reduceMotion && !document.hidden && heroVisible;
+    if (shouldAnimate && !animating) {
+      animating = true;
+      clock.start();
+      render();
+    } else if (!shouldAnimate && animating) {
+      animating = false;
+      cancelAnimationFrame(animationFrame);
+    }
+    if (!shouldAnimate) renderer.render(scene, camera);
+  }
+  document.addEventListener("visibilitychange", syncRendering);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncRendering();
+    }, { threshold: 0.01 }).observe(mount);
+  }
+  syncRendering();
 })();
