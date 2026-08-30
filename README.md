@@ -7,6 +7,14 @@
 - 首都会展：**智链商机·慧聚未来**（`ciie_smartchain`）
 - 沙利文：**PROOF OF INSIGHT — 让行业判断经得起追问**（`frostsullivan_proof`）
 
+## 评审快速预览
+
+[![链见 LinkSight：会展商机证据操作系统](assets/submission/cover.png)](https://linxiushen.github.io/linksight/app.html#dashboard)
+
+- [双命题产品架构（1600×900）](https://linxiushen.github.io/linksight/assets/submission/system.png)
+- [首都会展 · 智链商机（1600×900）](https://linxiushen.github.io/linksight/assets/submission/business.png)
+- [沙利文 · Proof of Insight（1600×900）](https://linxiushen.github.io/linksight/assets/submission/proof.png)
+
 ## 可体验内容
 
 - 正式主站：<https://linxiushen.github.io/linksight/>（GitHub Pages，无需登录）。
@@ -42,9 +50,10 @@ node scripts/serve.cjs
 ```powershell
 node tests/smoke.cjs
 node tests/deck-smoke.cjs
+node tests/submission-assets.cjs
 ```
 
-测试会检查 Three.js 桌面/移动画布、筛选、全局检索、活动中心、旧状态迁移、授权门禁、完整邀约链路、撮合与排期、来源复核与人工分类、证据审计包、冲突处理、假设确认、结论发布、变化影响追踪、移动端横向溢出，以及演示稿逐页边界、图片加载、导航和演讲者模式。
+测试会检查 Three.js 桌面/移动画布、筛选、全局检索、活动中心、旧状态迁移、授权门禁、完整邀约链路、撮合与排期、来源复核与人工分类、证据审计包、冲突处理、假设确认、结论发布、变化影响追踪、移动端横向溢出，以及演示稿逐页边界、图片加载、导航和演讲者模式。提交素材测试还会验证四张评审图的 1600×900 尺寸、文字边界、内嵌工作台和比赛页缩略图可辨识度。
 
 生成无旁白操作演示视频：
 
