@@ -1,7 +1,16 @@
 const INITIAL_DEMO_STATE = {
-  invite: { launched: false, segmentId: "seg-buyer", registered: 0 },
+  invite: { launched: false, segmentId: "seg-buyer", targetCount: 0, registered: 0 },
   match: { searched: false, scheduled: false, slot: "", matchId: "match-01", intention: false },
-  evidence: { conflictResolved: false, assumptionsConfirmed: false, published: false },
+  evidence: {
+    conflictResolved: false,
+    conflictResolution: "",
+    assumptionsConfirmed: false,
+    published: false,
+    publishedAt: "",
+    reviewedSourceIds: [],
+    classifications: {},
+    auditLog: []
+  },
   impact: { scanned: false, acknowledged: false }
 };
 
@@ -48,7 +57,7 @@ function App() {
     impact: <ImpactModule state={demo.impact} update={(patch) => update("impact", patch)} notify={setToast} />
   };
 
-  return <AppShell active={active} onNavigate={navigate} toast={toast} onReset={resetDemo}>{modules[active]}</AppShell>;
+  return <AppShell active={active} onNavigate={navigate} toast={toast} onReset={resetDemo} demo={demo}>{modules[active]}</AppShell>;
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(<AppErrorBoundary><App /></AppErrorBoundary>);

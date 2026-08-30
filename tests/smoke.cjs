@@ -57,7 +57,25 @@ async function checkPageErrors(page, label, action) {
       await desktop.getByText("双命题任务板").waitFor({ timeout: 15000 });
       await desktop.screenshot({ path: path.join(artifactDir, "linksight-dashboard.png"), fullPage: true });
 
+      await desktop.getByRole("button", { name: "打开全局检索" }).click();
+      await desktop.getByRole("textbox", { name: "搜索任务、企业、展商或证据" }).fill("远澜机器人");
+      await desktop.getByRole("button", { name: /展中供需撮合 华北精工/ }).waitFor();
+      await desktop.keyboard.press("Escape");
+      await desktop.getByRole("dialog", { name: "全局检索" }).waitFor({ state: "hidden" });
+
+      await desktop.getByRole("button", { name: "活动中心" }).click();
+      await desktop.getByRole("button", { name: /1 条来源冲突需要人审/ }).waitFor();
+      await desktop.keyboard.press("Escape");
+      await desktop.getByRole("dialog", { name: "活动中心" }).waitFor({ state: "hidden" });
+
+      await desktop.getByRole("combobox", { name: "筛选下一步行动" }).selectOption("research");
+      assert(await desktop.locator(".action-panel > button").count() === 1, "Dashboard research filter did not narrow the action list");
+      await desktop.getByRole("combobox", { name: "筛选下一步行动" }).selectOption("all");
+
       await desktop.getByRole("button", { name: "展前邀约" }).first().click();
+      await desktop.getByRole("combobox", { name: "筛选目标客群" }).selectOption("high");
+      assert(await desktop.locator(".segment-list > button").count() === 1, "High-fit segment filter did not narrow the segment list");
+      await desktop.getByRole("combobox", { name: "筛选目标客群" }).selectOption("all");
       await desktop.getByRole("button", { name: "生成第二轮邀约" }).click();
       await desktop.getByText("邀约草稿已生成").waitFor({ timeout: 8000 });
       await desktop.locator(".campaign-review .consent-row input").click();
@@ -70,14 +88,31 @@ async function checkPageErrors(page, label, action) {
       await desktop.getByText("本地可复现 · 3 个结果").waitFor({ timeout: 8000 });
       await desktop.locator(".match-list > button").first().getByText("维境视觉").waitFor();
       await desktop.getByRole("button", { name: "预约现场洽谈" }).click();
+      const sharingConsent = desktop.getByRole("checkbox", { name: /向双方共享必要的需求摘要与联系人/ });
+      await sharingConsent.click();
       await desktop.locator(".slot-list button").first().click();
-      await desktop.getByRole("button", { name: "确认双方时段" }).click();
+      const confirmMeeting = desktop.getByRole("button", { name: "确认双方时段" });
+      assert(await confirmMeeting.isDisabled(), "Meeting confirmation must remain disabled without sharing consent");
+      await sharingConsent.click();
+      await confirmMeeting.click();
       await desktop.getByText("已确认 1 场洽谈").waitFor();
       await desktop.evaluate(() => window.scrollTo(0, 0));
       await desktop.waitForTimeout(100);
       await desktop.screenshot({ path: path.join(artifactDir, "linksight-match.png"), fullPage: true });
 
       await desktop.getByRole("button", { name: "证据工作台" }).first().click();
+      await desktop.locator(".source-card").first().click();
+      await desktop.getByRole("button", { name: "估算" }).click();
+      await desktop.getByRole("button", { name: "标记已复核" }).click();
+      await desktop.getByText("1/2", { exact: true }).waitFor();
+      await desktop.getByRole("button", { name: "审计记录" }).click();
+      const auditDialog = desktop.getByRole("dialog", { name: "证据审计记录" });
+      await auditDialog.getByText("人工调整 src-01 分类").waitFor();
+      await auditDialog.getByText("复核来源 src-01").waitFor();
+      await auditDialog.getByRole("button", { name: "关闭" }).click();
+      await desktop.locator(".source-card").nth(2).click();
+      await desktop.getByRole("button", { name: "标记已复核" }).click();
+      await desktop.getByText("2/2", { exact: true }).waitFor();
       await desktop.getByRole("button", { name: "处理冲突" }).click();
       await desktop.getByRole("button", { name: "保存冲突决策" }).click();
       await desktop.getByText("冲突已处理").first().waitFor({ timeout: 15000 });
@@ -86,6 +121,15 @@ async function checkPageErrors(page, label, action) {
       await desktop.getByRole("button", { name: "由研究负责人确认假设" }).click();
       await desktop.getByRole("button", { name: "发布结论 v1.0" }).click();
       await desktop.getByText("已发布 v1.0").first().waitFor();
+      const downloadPromise = desktop.waitForEvent("download");
+      await desktop.getByRole("button", { name: "导出审计包" }).click();
+      const auditDownload = await downloadPromise;
+      const auditFile = path.join(artifactDir, "linksight-evidence-audit-v1.0.json");
+      await auditDownload.saveAs(auditFile);
+      const auditPack = JSON.parse(fs.readFileSync(auditFile, "utf8"));
+      assert(auditPack.schema === "linksight.evidence-audit.v1", "Audit package schema is incorrect");
+      assert(auditPack.sources[0].reviewed === true && auditPack.sources[0].classification === "估算" && auditPack.sources[2].reviewed === true, "Audit package did not preserve critical source review and classification");
+      assert(auditPack.decision.resolved === true && auditPack.publication.published === true, "Audit package is missing decision or publication state");
       await desktop.evaluate(() => window.scrollTo(0, 0));
       await desktop.waitForTimeout(100);
       await desktop.screenshot({ path: path.join(artifactDir, "linksight-evidence.png"), fullPage: true });
@@ -94,6 +138,9 @@ async function checkPageErrors(page, label, action) {
       await desktop.getByRole("button", { name: "运行影响扫描" }).click();
       await desktop.getByRole("button", { name: "确认影响范围" }).waitFor({ timeout: 8000 });
       await desktop.getByRole("button", { name: "确认影响范围" }).click();
+      await desktop.getByRole("button", { name: "总览" }).first().click();
+      await desktop.getByText("证据健康 98", { exact: true }).waitFor();
+      await desktop.getByText("审计闭环", { exact: true }).waitFor();
       await desktop.evaluate(() => window.scrollTo(0, 0));
       await desktop.waitForTimeout(100);
       await desktop.screenshot({ path: path.join(artifactDir, "linksight-impact.png"), fullPage: true });
@@ -122,7 +169,15 @@ async function checkPageErrors(page, label, action) {
     assert(runtimeHref.includes("?sso_token=demo-session#dashboard"), `Runtime query was not preserved: ${runtimeHref}`);
     await runtimeLinks.close();
 
-    process.stdout.write("Smoke checks passed: Three.js desktop/mobile, invitation, matchmaking, evidence review, publishing, and impact tracking.\n");
+    const migration = await browser.newPage({ viewport: { width: 1100, height: 760 } });
+    await migration.addInitScript(() => localStorage.setItem("linksight-demo-state", JSON.stringify({ invite: { launched: true } })));
+    await migration.goto(`${baseUrl}/app.html#dashboard`, { waitUntil: "networkidle" });
+    await migration.getByText("演示进度 1/4", { exact: true }).waitFor();
+    await migration.getByRole("button", { name: "展中撮合" }).first().click();
+    await migration.getByRole("heading", { name: "让供需对得上，也让双方知道凭什么" }).waitFor();
+    await migration.close();
+
+    process.stdout.write("Smoke checks passed: Three.js desktop/mobile, filters, global search, activity center, state migration, consent gates, evidence audit export, invitation, matchmaking, publishing, and impact tracking.\n");
   } finally {
     await browser.close();
   }

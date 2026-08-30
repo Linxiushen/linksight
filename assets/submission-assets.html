@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>链见 LinkSight · 评审提交素材</title>
+  <style>
+    :root { --ink: #111517; --paper: #f2f4ef; --white: #fff; --blue: #3454d1; --lime: #c7f36b; --coral: #ff6b57; --amber: #f5b83b; --line: #ccd2cc; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-width: 1600px; height: 100%; min-height: 900px; margin: 0; overflow: hidden; background: var(--ink); font-family: Arial, "Microsoft YaHei", sans-serif; letter-spacing: 0; }
+    .frame { position: relative; width: 1600px; height: 900px; display: none; overflow: hidden; background: var(--paper); }
+    .frame.is-active { display: block; }
+    .brand { position: absolute; z-index: 4; top: 44px; left: 56px; display: flex; align-items: center; gap: 16px; }
+    .brand-mark { position: relative; width: 48px; height: 48px; }
+    .brand-mark i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--lime); }
+    .brand-mark i:nth-child(1) { left: 0; top: 21px; background: var(--coral); }
+    .brand-mark i:nth-child(2) { left: 15px; top: 2px; background: var(--blue); }
+    .brand-mark i:nth-child(3) { left: 23px; top: 20px; }
+    .brand-mark i:nth-child(4) { right: 0; top: 8px; background: var(--amber); }
+    .brand-mark i:nth-child(5) { right: 2px; bottom: 0; background: #6bd6db; }
+    .brand-mark::before, .brand-mark::after { content: ""; position: absolute; left: 8px; top: 25px; width: 33px; height: 2px; background: #66716a; transform: rotate(-27deg); }
+    .brand-mark::after { left: 20px; width: 28px; transform: rotate(40deg); }
+    .brand b { display: block; font-size: 27px; line-height: 1; }
+    .brand small { display: block; margin-top: 6px; color: #707a74; font-size: 13px; font-weight: 700; }
+    .eyebrow { margin: 0 0 22px; color: var(--blue); font-size: 20px; font-weight: 800; }
+    h1, h2, h3, p { margin-top: 0; }
+    .frame-label { position: absolute; z-index: 5; right: 56px; top: 51px; padding: 11px 16px; color: #fff; background: var(--ink); font-size: 16px; font-weight: 700; }
+
+    .cover { color: #fff; background: var(--ink); }
+    .cover .brand b { color: #fff; }
+    .cover .brand small { color: #89938d; }
+    .cover-copy { position: absolute; z-index: 3; left: 92px; top: 184px; width: 860px; }
+    .cover .eyebrow { color: var(--lime); }
+    .cover h1 { margin: 0; font-size: 106px; line-height: 1.04; }
+    .cover h1 span { display: block; margin-top: 12px; color: #aeb8b2; font-size: 48px; }
+    .cover-lead { max-width: 800px; margin: 38px 0 0; font-size: 35px; font-weight: 700; line-height: 1.45; }
+    .cover-note { margin: 25px 0 0; color: #a8b2ac; font-size: 21px; line-height: 1.6; }
+    .cover-tags { position: absolute; z-index: 4; left: 92px; bottom: 72px; display: flex; gap: 14px; }
+    .cover-tags span { padding: 14px 18px; border: 1px solid #44504a; font-size: 17px; font-weight: 700; }
+    .cover-tags span:first-child { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+    .cover-graph { position: absolute; right: 48px; top: 100px; width: 570px; height: 700px; }
+    .cover-graph::before, .cover-graph::after { content: ""; position: absolute; left: 76px; top: 355px; width: 435px; height: 2px; background: #435049; transform: rotate(-26deg); }
+    .cover-graph::after { top: 310px; transform: rotate(34deg); }
+    .node { position: absolute; display: grid; place-items: center; width: 110px; height: 110px; border: 2px solid #4e5a54; border-radius: 50%; color: #dfe5e1; background: #171d1a; font-size: 18px; font-weight: 800; }
+    .node.n1 { left: 8px; top: 300px; border-color: var(--coral); }
+    .node.n2 { left: 186px; top: 82px; border-color: var(--blue); }
+    .node.n3 { left: 230px; top: 300px; width: 142px; height: 142px; color: var(--ink); background: var(--lime); border-color: var(--lime); font-size: 22px; }
+    .node.n4 { right: 4px; top: 190px; border-color: var(--amber); }
+    .node.n5 { right: 20px; bottom: 64px; border-color: #6bd6db; }
+
+    .system-copy { position: absolute; left: 56px; top: 138px; width: 1488px; }
+    .system-copy h1 { max-width: 1160px; margin: 0; font-size: 68px; line-height: 1.12; }
+    .system-grid { position: absolute; left: 56px; right: 56px; top: 340px; bottom: 64px; display: grid; grid-template-columns: 1fr 1.05fr 1fr; border: 2px solid var(--ink); }
+    .system-side { padding: 42px; background: #fff; }
+    .system-side:last-child { background: #f8f9f6; }
+    .system-side > span { display: inline-block; padding: 9px 12px; color: #fff; background: var(--blue); font-size: 16px; font-weight: 800; }
+    .system-side:last-child > span { color: var(--ink); background: var(--coral); }
+    .system-side h2 { margin: 26px 0 20px; font-size: 39px; line-height: 1.25; }
+    .system-side p { color: #53605a; font-size: 20px; line-height: 1.7; }
+    .system-core { position: relative; display: grid; place-items: center; align-content: center; padding: 34px; color: #fff; background: var(--ink); text-align: center; }
+    .system-core small { color: var(--lime); font-size: 17px; font-weight: 800; }
+    .system-core b { display: block; margin: 20px 0; font-size: 43px; }
+    .system-core p { margin: 0; color: #aab4ae; font-size: 18px; line-height: 1.75; }
+    .system-core .chain { display: flex; align-items: center; gap: 7px; margin-top: 30px; }
+    .system-core .chain i { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); }
+    .system-core .chain i:nth-child(3) { background: var(--coral); }
+    .system-core .chain i:nth-child(5) { background: var(--lime); }
+    .system-core .chain span { width: 28px; height: 2px; background: #59635e; }
+
+    .scene-copy { position: absolute; z-index: 4; left: 56px; top: 142px; width: 570px; }
+    .scene-copy h1 { margin: 0; font-size: 61px; line-height: 1.18; }
+    .scene-copy > p:last-of-type { margin: 28px 0 0; color: #55615a; font-size: 22px; line-height: 1.6; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 42px; }
+    .metric-row div { min-height: 126px; padding: 20px; color: #fff; background: var(--ink); }
+    .metric-row div:nth-child(2) { color: var(--ink); background: var(--lime); }
+    .metric-row div:nth-child(3) { color: var(--ink); background: var(--coral); }
+    .metric-row b { display: block; font-size: 44px; }
+    .metric-row span { display: block; margin-top: 8px; font-size: 16px; font-weight: 700; }
+    .browser-window { position: absolute; z-index: 2; right: -74px; top: 132px; width: 940px; height: 690px; overflow: hidden; background: #fff; border: 2px solid var(--ink); box-shadow: -24px 28px 0 var(--blue); }
+    .browser-bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--ink); }
+    .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
+    .browser-bar i:nth-child(2) { background: var(--amber); }
+    .browser-bar i:nth-child(3) { background: var(--lime); }
+    .browser-window iframe { width: 1440px; height: 900px; border: 0; transform: scale(.653); transform-origin: 0 0; pointer-events: none; }
+    .scene-caption { position: absolute; z-index: 5; left: 56px; bottom: 57px; display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 800; }
+    .scene-caption i { width: 14px; height: 14px; border-radius: 50%; background: var(--lime); }
+
+    .proof-scene { color: #fff; background: var(--ink); }
+    .proof-scene .brand b { color: #fff; }
+    .proof-scene .brand small { color: #8e9992; }
+    .proof-scene .scene-copy { width: 650px; }
+    .proof-scene .eyebrow { color: var(--coral); }
+    .proof-scene .scene-copy h1 { font-size: 66px; }
+    .proof-scene .scene-copy > p:last-of-type { color: #abb5af; }
+    .proof-chain { display: flex; align-items: center; margin-top: 52px; }
+    .proof-chain span { width: 88px; height: 88px; display: grid; place-items: center; border: 2px solid #536059; border-radius: 50%; font-size: 17px; font-weight: 800; }
+    .proof-chain span:nth-child(5) { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+    .proof-chain i { width: 30px; height: 2px; background: #536059; }
+    .proof-scene .browser-window { top: 115px; height: 714px; box-shadow: -24px 28px 0 var(--coral); }
+    .proof-scene .scene-caption { color: #fff; }
+    .proof-scene .scene-caption i { background: var(--coral); }
+  </style>
+</head>
+<body>
+  <section class="frame cover" data-frame="cover">
+    <div class="brand"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></div>
+    <div class="cover-copy"><p class="eyebrow">会展商机证据操作系统</p><h1>链见 LinkSight<span>让推荐有依据，让判断经得起追问</span></h1><p class="cover-lead">同一张动态证据图谱，连接展前邀约、展中撮合与行业研究。</p><p class="cover-note">AI 形成候选，人确认边界；每一次关键动作都有来源、版本和审计记录。</p></div>
+    <div class="cover-tags"><span>软件应用赛道 · 滴水穿石</span><span>首都会展 · 智链商机</span><span>沙利文 · PROOF OF INSIGHT</span></div>
+    <div class="cover-graph"><span class="node n1">问题</span><span class="node n2">信源</span><span class="node n3">证据图谱</span><span class="node n4">判断</span><span class="node n5">商机</span></div>
+  </section>
+
+  <section class="frame" data-frame="system">
+    <div class="brand"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></div><span class="frame-label">01 / 双命题产品架构</span>
+    <div class="system-copy"><p class="eyebrow">ONE GRAPH, TWO OUTCOMES</p><h1>一张图，连接商机转化与可信行业判断</h1></div>
+    <div class="system-grid"><section class="system-side"><span>首都会展</span><h2>邀得准、对得上<br>谈得成</h2><p>目标画像 → 个性化邀约 → 可解释撮合 → 现场排期 → 展后跟进</p></section><section class="system-core"><small>共享产品底座</small><b>动态证据图谱</b><p>问题 · 信源 · 证据 · 数据<br>事实 / 观点 / 估算 · 假设 · 判断 · 结论</p><div class="chain"><i></i><span></span><i></i><span></span><i></i></div></section><section class="system-side"><span>沙利文</span><h2>证据可见、判断可质疑<br>变化可追踪</h2><p>来源复核 → 冲突处理 → 假设确认 → 结论发布 → 影响扫描</p></section></div>
+  </section>
+
+  <section class="frame" data-frame="business">
+    <div class="brand"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></div><span class="frame-label">02 / 智链商机</span>
+    <div class="scene-copy"><p class="eyebrow">首都会展 · SMART OPPORTUNITY</p><h1>从目标画像到现场洽谈，每一步都能解释</h1><p>不是只给一个匹配分数，而是同时给出推荐依据、来源和必须现场确认的边界。</p><div class="metric-row"><div><b>126</b><span>已授权目标</span></div><div><b>94</b><span>匹配分数</span></div><div><b>31</b><span>确认洽谈</span></div></div></div>
+    <div class="browser-window"><div class="browser-bar"><i></i><i></i><i></i></div><iframe src="../app.html#dashboard" title="链见业务工作台"></iframe></div><div class="scene-caption"><i></i><span>画像依据 → AI 候选 → 人工确认 → 投放 / 排期 → 状态留痕</span></div>
+  </section>
+
+  <section class="frame proof-scene" data-frame="proof">
+    <div class="brand"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span><b>链见</b><small>LINKSIGHT</small></span></div><span class="frame-label">03 / PROOF OF INSIGHT</span>
+    <div class="scene-copy"><p class="eyebrow">沙利文 · EVIDENCE WORKBENCH</p><h1>答案不是终点，证据链才是</h1><p>关键来源必须人工复核；冲突、假设、边界和发布动作全部进入可下载的审计记录。</p><div class="proof-chain"><span>问题</span><i></i><span>信源</span><i></i><span>证据</span><i></i><span>判断</span><i></i><span>结论</span></div></div>
+    <div class="browser-window"><div class="browser-bar"><i></i><i></i><i></i></div><iframe src="../app.html#evidence" title="链见证据工作台"></iframe></div><div class="scene-caption"><i></i><span>AI 加速发现，人负责判断；结论始终携带来源、口径和成立边界</span></div>
+  </section>
+
+  <script>
+    const frame = new URLSearchParams(location.search).get("frame") || "cover";
+    document.querySelector(`[data-frame="${frame}"]`)?.classList.add("is-active");
+  </script>
+</body>
+</html>

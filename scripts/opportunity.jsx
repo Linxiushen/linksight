@@ -1,13 +1,36 @@
 function DashboardModule({ demo, navigate }) {
-  const funnel = LS_DATA.event.funnel;
+  const baseFunnel = LS_DATA.event.funnel;
+  const [actionFilter, setActionFilter] = useState("all");
+  const funnel = {
+    ...baseFunnel,
+    invited: baseFunnel.invited + (demo.invite.launched ? demo.invite.targetCount || 0 : 0),
+    registered: baseFunnel.registered + (demo.invite.launched ? demo.invite.registered || 0 : 0),
+    meetings: baseFunnel.meetings + (demo.match.scheduled ? 1 : 0)
+  };
   const inviteProgress = demo.invite.launched ? 72 : 38;
   const matchProgress = demo.match.scheduled ? 100 : demo.match.searched ? 66 : 24;
   const evidenceProgress = demo.evidence.published ? 100 : demo.evidence.conflictResolved ? 78 : 52;
+  const evidenceHealth = demo.evidence.published ? 98 : demo.evidence.conflictResolved ? 94 : 88;
+  const meetingProgress = Math.round(funnel.meetings / 120 * 100);
+  const evidenceAction = !demo.evidence.conflictResolved
+    ? { type: "research", tone: "coral", indexClass: "urgent", badge: "需要人审", title: "处理行业判断中的来源冲突", detail: "厂商预期与行业样本方向不一致，已影响份额估算。", target: "evidence" }
+    : !demo.evidence.assumptionsConfirmed
+      ? { type: "research", tone: "coral", indexClass: "urgent", badge: "等待负责人", title: "确认行业判断的模型假设", detail: "冲突已经留痕，发布前仍需确认样本、口径与宏观约束。", target: "evidence" }
+      : !demo.evidence.published
+        ? { type: "research", tone: "blue", indexClass: "blue", badge: "可发布", title: "发布可追问的行业结论 v1.0", detail: "证据、冲突决策与模型假设已经满足发布门禁。", target: "evidence" }
+        : !demo.impact.acknowledged
+          ? { type: "research", tone: "blue", indexClass: "blue", badge: "变化待扫描", title: "检查新来源对结论与商机的影响", detail: "验证变化如何沿证据图谱传导并形成复核任务。", target: "impact" }
+          : { type: "research", tone: "lime", indexClass: "lime", badge: "审计闭环", title: "查看已发布结论与完整审计记录", detail: "研究链已完成发布、影响扫描与人工确认。", target: "evidence" };
+  const actions = [evidenceAction,
+    { type: "business", tone: "blue", indexClass: "blue", badge: demo.match.scheduled ? "已排期" : "94% 匹配", title: demo.match.scheduled ? "查看已确认的现场洽谈" : "确认华北精工与远澜机器人的洽谈", detail: demo.match.scheduled ? `${demo.match.slot} · 需求摘要共享已授权。` : "匹配依据充足，但 MES 接口仍需现场确认。", target: "match" },
+    { type: "business", tone: "lime", indexClass: "lime", badge: demo.invite.launched ? "运行中" : "预计 +18 报名", title: demo.invite.launched ? "查看第二轮邀约实时反馈" : "发布采购决策者第二轮邀约", detail: demo.invite.launched ? `${demo.invite.targetCount || 0} 个目标正在收集报名与到场信号。` : "高意向客群已完成授权与竞业排除。", target: "invite" }
+  ];
+  const visibleActions = actionFilter === "all" ? actions : actions.filter((item) => item.type === actionFilter);
   return <div className="page dashboard-page" data-screen-label="链见总览">
     <PageHeader kicker="MISSION CONTROL / 08.29" title="今天，把流量推进成有证据的商机" description="系统把展前邀约、展中撮合与行业判断放在同一条可追溯链上。" actions={<><Button icon="Send" onClick={() => navigate("invite")}>继续邀约任务</Button><Button icon="GitBranch" variant="secondary" onClick={() => navigate("evidence")}>检查证据冲突</Button></>} />
     <section className="north-star">
-      <div className="north-copy"><Badge tone="lime">本届展会目标</Badge><h2>有效商务洽谈 <b>120</b> 场</h2><p>当前已确认 31 场，另有 18 场等待双方确认。</p><Meter value={41} tone="lime" label="商务洽谈目标完成 41%" /></div>
-      <div className="north-metrics"><div><span>邀约到场率</span><b>71.2%</b><small>较上一轮 +6.8%</small></div><div><span>有效匹配</span><b>86</b><small>平均证据 3.4 条</small></div><div><span>证据健康度</span><b>88</b><small>1 条冲突待处理</small></div></div>
+      <div className="north-copy"><Badge tone="lime">本届展会目标</Badge><h2>有效商务洽谈 <b>120</b> 场</h2><p>当前已确认 {funnel.meetings} 场，另有 {Math.max(0, 49 - funnel.meetings)} 场等待双方确认。</p><Meter value={meetingProgress} tone="lime" label={`商务洽谈目标完成 ${meetingProgress}%`} /></div>
+      <div className="north-metrics"><div><span>邀约到场率</span><b>71.2%</b><small>较上一轮 +6.8%</small></div><div><span>有效匹配</span><b>{funnel.matched}</b><small>平均证据 3.4 条</small></div><div><span>证据健康度</span><b>{evidenceHealth}</b><small>{demo.evidence.conflictResolved ? "冲突决策已留痕" : "1 条冲突待处理"}</small></div></div>
     </section>
 
     <div className="dashboard-grid">
@@ -15,10 +38,8 @@ function DashboardModule({ demo, navigate }) {
         {[["候选目标", funnel.candidates], ["已邀约", funnel.invited], ["已报名", funnel.registered], ["已到场", funnel.arrived], ["有效匹配", funnel.matched], ["洽谈确认", funnel.meetings]].map(([label, value], index) => <div key={label} style={{ "--width": `${100 - index * 12}%` }}><span>{label}</span><b>{value}</b><small>{index === 0 ? "基准" : `${Math.round(value / Object.values(funnel)[index - 1] * 100)}%`}</small></div>)}
       </div></section>
 
-      <section className="panel action-panel"><header><div><h2>下一步行动</h2><p>按转化价值与证据风险排序</p></div><button type="button"><Icon name="SlidersHorizontal" size={15} />筛选</button></header>
-        <button type="button" onClick={() => navigate("evidence")}><span className="action-index urgent">01</span><div><Badge tone="coral">需要人审</Badge><h3>处理行业判断中的来源冲突</h3><p>厂商预期与行业样本方向不一致，已影响份额估算。</p></div><Icon name="ArrowUpRight" /></button>
-        <button type="button" onClick={() => navigate("match")}><span className="action-index blue">02</span><div><Badge tone="blue">94% 匹配</Badge><h3>确认华北精工与远澜机器人的洽谈</h3><p>匹配依据充足，但 MES 接口仍需现场确认。</p></div><Icon name="ArrowUpRight" /></button>
-        <button type="button" onClick={() => navigate("invite")}><span className="action-index lime">03</span><div><Badge tone="lime">预计 +18 报名</Badge><h3>发布采购决策者第二轮邀约</h3><p>高意向客群已完成授权与竞业排除。</p></div><Icon name="ArrowUpRight" /></button>
+      <section className="panel action-panel"><header><div><h2>下一步行动</h2><p>按转化价值与证据风险排序</p></div><label className="panel-filter"><Icon name="SlidersHorizontal" size={14} /><select value={actionFilter} onChange={(event) => setActionFilter(event.target.value)} aria-label="筛选下一步行动"><option value="all">全部行动</option><option value="research">判断链</option><option value="business">商机链</option></select></label></header>
+        {visibleActions.map((item, index) => <button type="button" key={item.title} onClick={() => navigate(item.target)}><span className={`action-index ${item.indexClass}`}>0{index + 1}</span><div><Badge tone={item.tone}>{item.badge}</Badge><h3>{item.title}</h3><p>{item.detail}</p></div><Icon name="ArrowUpRight" /></button>)}
       </section>
     </div>
 
@@ -35,21 +56,23 @@ function InviteModule({ state, update, notify }) {
   const [modal, setModal] = useState(null);
   const [step, setStep] = useState("processing");
   const [consent, setConsent] = useState(false);
+  const [segmentFilter, setSegmentFilter] = useState("all");
   const [draft, setDraft] = useState(() => LS_ENGINE.buildInvitation(LS_DATA.segments[0]));
   const selected = LS_DATA.segments.find((segment) => segment.id === selectedId);
+  const visibleSegments = LS_DATA.segments.filter((segment) => segmentFilter === "high" ? segment.fit >= 90 : segmentFilter === "scale" ? segment.count >= 80 : true);
 
   function startDraft() { setDraft(LS_ENGINE.buildInvitation(selected)); setStep("processing"); setConsent(false); setModal("campaign"); }
   function launch() {
-    update({ launched: true, segmentId: selected.id, registered: 18 });
+    update({ launched: true, segmentId: selected.id, targetCount: selected.count, registered: 18 });
     setModal(null);
-    notify("第二轮邀约已发布：126 个目标，已启用授权与退订检查");
+    notify(`第二轮邀约已发布：${selected.count} 个目标，已启用授权与退订检查`);
   }
 
   return <div className="page invite-page" data-screen-label="展前智能邀约">
     <PageHeader kicker="PRE-SHOW / SMART INVITATION" title="邀得准，也要解释为什么值得邀" description="用行业图谱、历史行为与触达授权构建目标画像，再生成可审核的个性化邀约。" actions={<Button icon="Sparkles" onClick={startDraft}>生成第二轮邀约</Button>} meta={<div className="header-stat"><span>预测报名提升</span><b>+18</b><small>演示估算</small></div>} />
-    {state.launched ? <section className="running-banner"><span><i></i><Icon name="RadioTower" /></span><div><b>第二轮邀约正在运行</b><p>126 个目标 · 邮件 + 企业微信 · 已报名 {state.registered || 18} · 无效触达 2</p></div><Badge tone="lime">实时更新</Badge></section> : null}
+    {state.launched ? <section className="running-banner"><span><i></i><Icon name="RadioTower" /></span><div><b>第二轮邀约正在运行</b><p>{state.targetCount || selected.count} 个目标 · {selected.channel} · 已报名 {state.registered || 18} · 无效触达 2</p></div><Badge tone="lime">实时更新</Badge></section> : null}
     <div className="invite-layout">
-      <section className="segment-list panel"><header><div><h2>目标客群</h2><p>按预计参展价值排序</p></div><button type="button"><Icon name="ListFilter" size={15} />筛选</button></header>{LS_DATA.segments.map((segment) => <button type="button" key={segment.id} onClick={() => setSelectedId(segment.id)} className={selectedId === segment.id ? "is-selected" : ""}><header><Badge tone={segment.fit >= 90 ? "lime" : "blue"}>{segment.fit}% 适配</Badge><span>{segment.count} 人</span></header><h3>{segment.name}</h3><p>{segment.channel}</p><Meter value={segment.fit} tone={segment.fit >= 90 ? "lime" : "blue"} /></button>)}</section>
+      <section className="segment-list panel"><header><div><h2>目标客群</h2><p>按预计参展价值排序</p></div><label className="panel-filter"><Icon name="ListFilter" size={14} /><select value={segmentFilter} onChange={(event) => { const next = event.target.value; setSegmentFilter(next); const first = LS_DATA.segments.find((segment) => next === "high" ? segment.fit >= 90 : next === "scale" ? segment.count >= 80 : true); if (first) setSelectedId(first.id); }} aria-label="筛选目标客群"><option value="all">全部客群</option><option value="high">适配 ≥ 90%</option><option value="scale">规模 ≥ 80 人</option></select></label></header>{visibleSegments.map((segment) => <button type="button" key={segment.id} onClick={() => setSelectedId(segment.id)} className={selectedId === segment.id ? "is-selected" : ""}><header><Badge tone={segment.fit >= 90 ? "lime" : "blue"}>{segment.fit}% 适配</Badge><span>{segment.count} 人</span></header><h3>{segment.name}</h3><p>{segment.channel}</p><Meter value={segment.fit} tone={segment.fit >= 90 ? "lime" : "blue"} /></button>)}</section>
       <section className="segment-detail panel"><header><div><Badge tone="neutral">TARGET SEGMENT</Badge><h2>{selected.name}</h2><p>{selected.count} 个可触达目标 · 推荐渠道：{selected.channel}</p></div><div className="score-orbit"><b>{selected.fit}</b><span>画像适配</span></div></header>
         <section className="reason-section"><h3>画像依据</h3><p>系统只使用已授权字段，并显示每个筛选条件。</p><div>{selected.evidence.map((item, index) => <article key={item}><span>0{index + 1}</span><div><b>{item}</b><small>{index === 0 ? "企业需求图谱" : index === 1 ? "工商与企业画像" : "历史参展行为"}</small></div><Badge tone="neutral">可追溯</Badge></article>)}</div></section>
         <section className="risk-note"><Icon name="ShieldAlert" /><div><b>投放前门禁</b><p>{selected.risk}。系统会自动排除无授权、退订与竞业冲突对象。</p></div></section>
@@ -71,6 +94,7 @@ function MatchModule({ state, update, notify }) {
   const [selectedId, setSelectedId] = useState(state.matchId || LS_DATA.matches[0].id);
   const [modal, setModal] = useState(null);
   const [slot, setSlot] = useState("");
+  const [shareConsent, setShareConsent] = useState(true);
   const selected = rankedMatches.find((match) => match.id === selectedId) || rankedMatches[0];
   const showResults = state.searched || searching;
 
@@ -81,7 +105,17 @@ function MatchModule({ state, update, notify }) {
     setSearching(true);
   }
   function finishMatch() { setSearching(false); update({ searched: true, matchId: selectedId }); notify("已生成 3 个可解释匹配，1 个候选需要补证"); }
-  function confirmMeeting() { update({ scheduled: true, slot, matchId: selected.id }); setModal(null); notify(`洽谈已确认：${selected.buyer} × ${selected.exhibitor}`); }
+  function confirmMeeting() {
+    if (!slot || !shareConsent) return;
+    update({ scheduled: true, slot, matchId: selected.id });
+    setModal(null);
+    notify(`洽谈已确认：${selected.buyer} × ${selected.exhibitor}`);
+  }
+  function openSchedule() {
+    setSlot(state.scheduled && state.matchId === selected.id ? state.slot : "");
+    setShareConsent(true);
+    setModal("schedule");
+  }
 
   return <div className="page match-page" data-screen-label="展中供需精准撮合">
     <PageHeader kicker="ON-SITE / OPPORTUNITY MATCH" title="让供需对得上，也让双方知道凭什么" description="本地语义规则解析演示需求，证据结构校验产品能力、交付边界与来源完整度；生产版可替换为大模型召回。" actions={state.scheduled ? <Badge tone="lime" icon="CalendarCheck2">已确认 1 场洽谈</Badge> : null} />
@@ -92,9 +126,9 @@ function MatchModule({ state, update, notify }) {
         <section className="match-reasons"><header><h3>为什么推荐</h3><Badge tone="neutral">可下钻</Badge></header>{selected.reasons.map((reason, index) => <article key={reason}><span>{index + 1}</span><div><b>{reason}</b><small>{selected.sources[index]}</small></div><Icon name="Link2" size={15} /></article>)}</section>
         <section className="caveat"><Icon name="TriangleAlert" /><div><b>需要现场确认的边界</b><p>{selected.caveat}</p></div></section>
         <div className="source-chips">{selected.sources.map((source) => <button type="button" key={source} onClick={() => notify(`已定位演示来源：${source}`)}><Icon name="FileSearch" size={14} />{source}</button>)}</div>
-        <div className="detail-actions"><Button icon="CalendarPlus" onClick={() => { setSlot(""); setModal("schedule"); }}>{state.scheduled && state.matchId === selected.id ? "查看洽谈安排" : "预约现场洽谈"}</Button><Button icon="BookmarkPlus" variant="secondary" onClick={() => { update({ intention: true }); notify("已加入重点跟进，展后将自动生成待办"); }}>标记重点商机</Button></div>
+        <div className="detail-actions"><Button icon="CalendarPlus" onClick={openSchedule}>{state.scheduled && state.matchId === selected.id ? "查看洽谈安排" : "预约现场洽谈"}</Button><Button icon={state.intention ? "BookmarkCheck" : "BookmarkPlus"} variant="secondary" disabled={state.intention} onClick={() => { update({ intention: true }); notify("已加入重点跟进，展后将自动生成待办"); }}>{state.intention ? "已加入重点跟进" : "标记重点商机"}</Button></div>
       </section></div> : !searching ? <EmptyState icon="Waypoints" title="输入一条真实采购需求" description="系统会返回匹配候选、推荐依据、证据来源与需要人工确认的边界。" action={<Button icon="Sparkles" onClick={runMatch}>运行演示匹配</Button>} /> : null}
-    {modal === "schedule" ? <Modal title="预约现场洽谈" subtitle={`${selected.buyer} × ${selected.exhibitor} · ${selected.booth}`} onClose={() => setModal(null)} footer={<Button icon="CalendarCheck2" disabled={!slot} onClick={confirmMeeting}>确认双方时段</Button>}><div className="meeting-summary"><Badge tone="lime">匹配 {selected.score}</Badge><p>建议围绕“{selected.caveat}”作为现场首个确认问题。</p></div><div className="slot-list">{["09 月 18 日 10:30-11:00", "09 月 18 日 14:00-14:30", "09 月 19 日 09:30-10:00"].map((item) => <button type="button" key={item} className={slot === item ? "is-selected" : ""} onClick={() => setSlot(item)}><Icon name="Clock3" size={16} /><span>{item}</span><small>15 米内会议区</small></button>)}</div><label className="consent-row"><input type="checkbox" defaultChecked /><span><b>向双方共享必要的需求摘要与联系人</b><small>不共享未授权的企业敏感字段。</small></span></label></Modal> : null}
+    {modal === "schedule" ? <Modal title="预约现场洽谈" subtitle={`${selected.buyer} × ${selected.exhibitor} · ${selected.booth}`} onClose={() => setModal(null)} footer={<Button icon="CalendarCheck2" disabled={!slot || !shareConsent} onClick={confirmMeeting}>{state.scheduled && state.matchId === selected.id ? "保存洽谈安排" : "确认双方时段"}</Button>}><div className="meeting-summary"><Badge tone="lime">匹配 {selected.score}</Badge><p>建议围绕“{selected.caveat}”作为现场首个确认问题。</p></div><div className="slot-list">{["09 月 18 日 10:30-11:00", "09 月 18 日 14:00-14:30", "09 月 19 日 09:30-10:00"].map((item) => <button type="button" key={item} className={slot === item ? "is-selected" : ""} onClick={() => setSlot(item)}><Icon name="Clock3" size={16} /><span>{item}</span><small>15 米内会议区</small></button>)}</div><label className="consent-row"><input type="checkbox" checked={shareConsent} onChange={(event) => setShareConsent(event.target.checked)} /><span><b>向双方共享必要的需求摘要与联系人</b><small>取消授权后不能确认排期，不共享未授权的企业敏感字段。</small></span></label></Modal> : null}
   </div>;
 }
 
